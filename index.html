@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Monitor</title>
+    <link rel="icon" href="https://logo-icons.com/cdn/shop/files/370-logo-1712247273.814color-6A994E.svg?v=1712759881&width=416" type="image/svg+xml">
+    <style>
+        /* ==========================================
+           RESET & VARIABILI GLOBALI (Palette Eco-Tech)
+           ========================================== */
+        :root {
+            /* Tema Chiaro - Toni caldi e naturali */
+            --bg-color: #f7fbf9; /* Bianco con una leggerissima punta di verde */
+            --text-color: #1a2b22; /* Grigio molto scuro, quasi verde bosco */
+            --text-muted: #4a6355; /* Verde/grigio desaturato */
+            --border-color: #d1e3d8;
+            --header-bg: rgba(247, 251, 249, 0.85); /* Semitrasparente per glassmorphism */
+            --accent-color: #10b981; /* Verde smeraldo vibrante (Tech/Green) */
+            --accent-hover: #059669;
+            --card-bg: #ffffff;
+            --shadow-color: rgba(16, 185, 129, 0.08);
+            --header-height: 80px;
+        }
+
+        /* Tema Scuro - Toni profondi per risparmio energetico schermi OLED */
+        [data-theme="dark"] {
+            --bg-color: #0b110e; /* Quasi nero con punta di verde scuro */
+            --text-color: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border-color: #1e2f25;
+            --header-bg: rgba(11, 17, 14, 0.85);
+            --accent-color: #34d399; /* Verde più luminoso per contrasto su scuro */
+            --accent-hover: #10b981;
+            --card-bg: #131e18;
+            --shadow-color: rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.7;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            scroll-behavior: smooth;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        /* ==========================================
+           TIPOGRAFIA & ELEMENTI BASE
+           ========================================== */
+        h1, h2, h3 {
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+        }
+
+        h1 { font-size: clamp(2.5rem, 6vw, 3.5rem); }
+        h2 { 
+            font-size: clamp(1.8rem, 4vw, 2.5rem); 
+            position: relative;
+            display: inline-block;
+        }
+        
+        /* Dettaglio di design: linea sotto i titoli H2 */
+        h2::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -8px;
+            width: 60px;
+            height: 4px;
+            background-color: var(--accent-color);
+            border-radius: 2px;
+            transition: background-color 0.3s ease;
+        }
+
+        .text-center h2::after {
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        p { 
+            margin-bottom: 1.2rem; 
+            color: var(--text-muted); 
+            font-size: clamp(1.05rem, 2vw, 1.15rem); 
+            transition: color 0.3s ease;
+        }
+
+        strong {
+            color: var(--text-color);
+            font-weight: 600;
+        }
+
+        a { 
+            color: var(--accent-color); 
+            text-decoration: none; 
+            transition: color 0.2s ease; 
+        }
+        a:hover { color: var(--accent-hover); }
+
+        .text-center { text-align: center; }
+        .text-center .text-content { margin: 0 auto; }
+
+        /* ==========================================
+           COMPONENTI UI (Pulsanti, Immagini, Cards)
+           ========================================== */
+        .btn, .nav-cta {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--accent-color);
+            color: #ffffff !important; /* Forza il bianco sul pulsante accent */
+            padding: 0.8rem 1.8rem;
+            border-radius: 30px; /* Forma a pillola moderna */
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 14px var(--shadow-color);
+            text-decoration: none;
+        }
+
+        .btn:hover, .nav-cta:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--shadow-color);
+        }
+
+        /* Stile per le immagini (Moderno e con ombre) */
+        .hero-image {
+            width: 100%;
+            height: auto;
+            border-radius: 16px; /* Angoli più morbidi */
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px var(--shadow-color);
+            transition: all 0.4s ease;
+        }
+
+        .hero-image:hover {
+            transform: scale(1.02);
+        }
+
+        /* Badge ecologico */
+        .eco-badge {
+            display: inline-block;
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--accent-color);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        /* ==========================================
+           HEADER & NAVIGAZIONE (Glassmorphism)
+           ========================================== */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--header-height);
+            background-color: var(--header-bg);
+            /* Effetto Glassmorphism */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            padding: 0 5%;
+            transition: all 0.3s ease;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-right: auto; /* Spinge la navigazione e i controlli a destra */
+        }
+        
+        /* Pallino verde nel logo */
+        .logo::before {
+            content: '';
+            display: block;
+            width: 12px;
+            height: 12px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+        }
+
+        nav {
+            /* Margini rimossi perché gestiti dal margin-right: auto del logo */
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2.5rem;
+            align-items: center;
+        }
+
+        /* Classe per raggruppare CTA e Theme Toggle */
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        nav a {
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: var(--text-color);
+            position: relative;
+        }
+
+        /* Sottolineatura animata sui link della navbar */
+        nav a:not(.nav-cta)::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: var(--accent-color);
+            transition: width 0.3s ease;
+        }
+
+        nav a:not(.nav-cta):hover::after {
+            width: 100%;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            z-index: 1001;
+        }
+
+        .theme-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            color: var(--text-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px var(--shadow-color);
+        }
+
+        .theme-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-color);
+        }
+
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 30px;
+            height: 20px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .menu-toggle span {
+            width: 100%;
+            height: 2px;
+            background-color: var(--text-color);
+            border-radius: 2px;
+            transition: all 0.3s ease-in-out;
+        }
+
+        .menu-toggle.active span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+        .menu-toggle.active span:nth-child(2) { opacity: 0; }
+        .menu-toggle.active span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+
+        /* ==========================================
+           LAYOUT SEZIONI & ANIMAZIONI
+           ========================================== */
+        main {
+            padding-top: calc(var(--header-height) + 40px); 
+        }
+
+        section {
+            padding: 6rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+            /* Preparazione per l'animazione di scroll */
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Classe aggiunta da JS quando l'elemento entra nello schermo */
+        section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .grid-2-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5rem;
+            align-items: center;
+        }
+
+        .text-content {
+            max-width: 800px;
+        }
+
+        /* Contenitore Video Ottimizzato */
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            max-width: 900px;
+            margin: 3rem auto 0;
+            border-radius: 16px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px var(--shadow-color);
+            transition: all 0.4s ease;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            border-radius: 16px;
+        }
+
+        .video-fallback {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        /* ==========================================
+           FOOTER
+           ========================================== */
+        footer {
+            background-color: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            padding: 4rem 5% 2rem;
+            text-align: center;
+            margin-top: 4rem;
+        }
+        
+        .footer-content {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .footer-content p {
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* ==========================================
+           RESPONSIVE (Mobile & Tablet)
+           ========================================== */
+        @media (max-width: 1024px) {
+            .grid-2-cols { gap: 3rem; }
+            section { padding: 4rem 5%; }
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle { display: flex; }
+            nav {
+                margin: 0;
+                position: absolute;
+                top: var(--header-height);
+                left: 0;
+                width: 100%;
+                background-color: var(--header-bg);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                border-bottom: 1px solid var(--border-color);
+                box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+                transform: translateY(-150%);
+                opacity: 0;
+                transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
+                z-index: 999;
+                padding: 2rem 5%;
+            }
+            nav.active {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            nav ul {
+                flex-direction: column;
+                gap: 1.5rem;
+                align-items: stretch;
+            }
+            nav a {
+                display: block;
+                font-size: 1.2rem;
+                padding: 0.5rem 0;
+                border-bottom: 1px solid var(--border-color);
+            }
+            nav a:not(.nav-cta)::after { display: none; }
+            
+            /* Stile per le azioni (Tema) nel menu mobile */
+            .nav-actions {
+                flex-direction: column;
+                width: 100%;
+                gap: 1.5rem;
+                margin-top: 1rem;
+                padding-top: 1.5rem;
+                border-top: 1px solid var(--border-color);
+            }
+            
+            /* Nascondi il pulsante Scarica plugin dall'header su mobile */
+            .nav-cta {
+                display: none;
+            }
+
+            .theme-btn {
+                margin: 0 auto; /* Centra il pulsante nel menu */
+                width: 50px; /* Leggermente più grande per il touch */
+                height: 50px;
+            }
+
+            .grid-2-cols {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+            /* Inverti ordine su mobile per la sezione 2: Testo prima, immagine poi */
+            #sezione-2 .column-text { order: -1; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">AI Monitor</div>
+        
+        <nav id="main-nav">
+            <ul>
+                <li><a href="#sezione-1">Analisi Dati</a></li>
+                <li><a href="#sezione-2">Impatto Reale</a></li>
+                <li><a href="#sezione-3">Trasparenza</a></li>
+                <li class="nav-actions">
+                    <a href="approfondisci.html" class="nav-cta">Scarica plugin</a>
+                    <!-- Pulsante Cambio Tema -->
+                    <button id="theme-toggle" class="theme-btn" aria-label="Cambia Tema Giorno/Notte">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                    </button>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="header-controls">
+            <!-- Solo Pulsante Menu Hamburger (visibile su mobile) -->
+            <button class="menu-toggle" aria-label="Apri menu di navigazione">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- SEZIONE 1 -->
+        <section id="sezione-1">
+            <div class="grid-2-cols">
+                <div class="column-text">
+                    <span class="eco-badge">Monitoraggio Globale</span>
+                    <h1>L'Ecosistema Invisibile dell'AI</h1>
+                    <p>L'adozione dei sistemi di Intelligenza Artificiale sta trasformando rapidamente i processi su scala globale, rappresentando oggi un'infrastruttura fondamentale per l'innovazione tecnologica.</p>
+                    <p>Tuttavia, per comprendere a pieno questa rivoluzione, è necessario monitorare non solo i benefici tangibili, ma anche le dinamiche strutturali, il consumo di risorse e il reale utilizzo degli strumenti generativi.</p>
+                    <a href="#" class="btn">Scarica plugin</a>
+                </div>
+                <div class="column-image">
+                    <!-- Aggiunto loading="lazy" per il green web design -->
+                    <img src="https://miro.medium.com/v2/resize:fit:1400/1*VplI9Cu1FSjhbfa-Wr6NOA.png" alt="Grafico sull'adozione e l'impatto dell'AI" class="hero-image" loading="lazy">
+                </div>
+            </div>
+        </section>
+
+        <!-- SEZIONE 2 -->
+        <section id="sezione-2">
+            <div class="grid-2-cols">
+                <div class="column-image">
+                    <img src="https://whatisai.sirv.com/WP_whatisai.co.uk/2025/11/is_ai_bad_for_the_environment.webp" alt="L'impatto ambientale dell'Intelligenza Artificiale" class="hero-image" loading="lazy">
+                </div>
+                <div class="column-text">
+                    <h2>Il Costo Nascosto del Calcolo</h2>
+                    <p>La crescita esponenziale dell'Intelligenza Artificiale porta con sé sfide infrastrutturali e ambientali urgenti. L'addestramento dei grandi modelli (LLM) richiede risorse computazionali senza precedenti.</p>
+                    <p>Questo si traduce in un <strong>impatto climatico diretto</strong>. I moderni data center consumano quantità massicce di energia elettrica e richiedono milioni di litri d'acqua per il raffreddamento. A ciò si aggiunge la pressione sull'estrazione di terre rare per i semiconduttori.</p>
+                    <p>Mentre i vantaggi sono evidenti, i costi ecologici nascosti chiamano policy maker e industria a sviluppare modelli di efficienza radicalmente nuovi e sostenibili.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEZIONE 3 -->
+        <section id="sezione-3">
+            <div class="grid-2-cols">
+                <div class="column-text">
+                    <h2>L'Urgenza della Trasparenza</h2>
+                    <p>Il nodo centrale di questa sfida è la <strong>mancanza di dati aperti</strong>. Attualmente, l'industria opera con un elevato grado di opacità riguardo al dispendio reale associato alle singole operazioni AI.</p>
+                    <p>Quanta energia richiede la generazione di un'immagine? Qual è il bilancio idrico per l'addestramento di un nuovo modello? Le aziende raramente condividono metriche dettagliate e standardizzate.</p>
+                    <p>Senza queste misurazioni, è impossibile regolamentare il settore, ottimizzare i consumi e permettere agli utenti finali di fare scelte digitali etiche e consapevoli.</p>
+                </div>
+                <div class="column-image">
+                    <img src="https://aiwhisper.co.uk/wp-content/uploads/2025/08/how-is-ai-bad-for-the-environment.jpeg" alt="Il problema ecologico dell'AI" class="hero-image" loading="lazy">
+                </div>
+            </div>
+        </section>
+
+        <!-- SEZIONE 4: VIDEO -->
+        <section id="sezione-video" class="text-center">
+            <h2>Dati alla Mano</h2>
+            <div class="text-content">
+                <p>Per comprendere meglio le dinamiche strutturali, i consumi energetici e le sfide aperte in questo settore, guarda l'intervento completo:</p>
+            </div>
+            <div class="video-container">
+                <!-- Aggiunto loading="lazy" per ritardare il caricamento dell'iframe pesante -->
+                <iframe src="https://www.youtube-nocookie.com/embed/b0C56yqIkbk?start=64" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <div class="video-fallback">
+                <p>Preferisci non caricare il player per risparmiare dati? <a href="https://www.youtube.com/watch?v=b0C56yqIkbk&t=64s" target="_blank" rel="noopener noreferrer">Apri il link su YouTube</a>.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2026 AI Monitor. Progetto di analisi strutturale e sensibilizzazione tecnologica.</p>
+            <p><small>🌿 Questo sito utilizza il Lazy Loading e il tema scuro automatico per ridurre l'impronta di carbonio della navigazione.</small></p>
+        </div>
+    </footer>
+
+    <!-- SCRIPT -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            /* 1. GESTIONE MENU MOBILE */
+            const menuToggle = document.querySelector('.menu-toggle');
+            const mainNav = document.getElementById('main-nav');
+            const navLinks = document.querySelectorAll('#main-nav a');
+
+            menuToggle.addEventListener('click', () => {
+                menuToggle.classList.toggle('active');
+                mainNav.classList.toggle('active');
+            });
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    menuToggle.classList.remove('active');
+                    mainNav.classList.remove('active');
+                });
+            });
+
+            /* 2. TEMA GIORNO/NOTTE INTELLIGENTE */
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const htmlElement = document.documentElement;
+            const savedTheme = localStorage.getItem('site-theme');
+            const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            
+            const sunIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`;
+            const moonIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+
+            // Applica il tema al caricamento
+            if (savedTheme === 'dark' || (!savedTheme && prefersDarkScheme)) {
+                htmlElement.setAttribute('data-theme', 'dark');
+                themeToggleBtn.innerHTML = sunIcon;
+            } else {
+                htmlElement.setAttribute('data-theme', 'light');
+                themeToggleBtn.innerHTML = moonIcon;
+            }
+
+            // Cambia tema manualmente
+            themeToggleBtn.addEventListener('click', () => {
+                const currentTheme = htmlElement.getAttribute('data-theme');
+                if (currentTheme === 'light') {
+                    htmlElement.setAttribute('data-theme', 'dark');
+                    localStorage.setItem('site-theme', 'dark');
+                    themeToggleBtn.innerHTML = sunIcon;
+                } else {
+                    htmlElement.setAttribute('data-theme', 'light');
+                    localStorage.setItem('site-theme', 'light');
+                    themeToggleBtn.innerHTML = moonIcon;
+                }
+            });
+
+            /* 3. ANIMAZIONI DI SCORRIMENTO (Scroll Reveal) 
+               Usa IntersectionObserver, metodo "green" e performante 
+               per non sovraccaricare la CPU con eventi di scroll continui. */
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15 // Inizia l'animazione quando il 15% della sezione è visibile
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        // Smette di osservare l'elemento una volta apparso per risparmiare risorse
+                        observer.unobserve(entry.target); 
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('section').forEach(section => {
+                observer.observe(section);
+            });
+        });
+    </script>
+</body>
+</html>
